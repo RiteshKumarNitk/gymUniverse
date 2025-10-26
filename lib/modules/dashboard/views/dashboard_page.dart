@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+// import 'package:firebase_auth/firebase_auth.dart'; // ❌ Not needed
+import 'package:supabase_flutter/supabase_flutter.dart'; // ✅ Import Supabase
 import 'package:go_router/go_router.dart';
 import 'home_page.dart';
 import 'exercise_page.dart';
@@ -7,9 +8,11 @@ import 'profile_page.dart';
 import '../../models/games/views/choose_game_page.dart';
 
 class DashboardPage extends StatefulWidget {
-  final Map<String, dynamic> userData;
+  // ✅ 1. Remove the userData parameter
+  // final Map<String, dynamic> userData;
+  // const DashboardPage({super.key, required this.userData});
 
-  const DashboardPage({super.key, required this.userData});
+  const DashboardPage({super.key});
 
   @override
   State<DashboardPage> createState() => _DashboardPageState();
@@ -26,7 +29,8 @@ class _DashboardPageState extends State<DashboardPage> {
       const HomePage(),
       const ExercisePage(),
       const ChooseGamePage(),
-      ProfilePage(userData: widget.userData), // ✅ Pass userData here
+      // ✅ 2. Call ProfilePage without userData
+      const ProfilePage(),
     ];
   }
 
@@ -35,9 +39,15 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   void _logout() async {
-    await FirebaseAuth.instance.signOut();
-    if (context.mounted) {
-      context.go('/login');
+    // ✅ 3. Fix logout to use Supabase
+    try {
+      await Supabase.instance.client.auth.signOut();
+      if (context.mounted) {
+        context.go('/login');
+      }
+    } catch (e) {
+      // Handle potential errors, e.g., show a snackbar
+      debugPrint("Error during logout: $e");
     }
   }
 
@@ -45,7 +55,7 @@ class _DashboardPageState extends State<DashboardPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Game Zone'),
+        title: const Text('Fitness Hub'),
         actions: [
           IconButton(icon: const Icon(Icons.logout), onPressed: _logout),
         ],
@@ -54,8 +64,10 @@ class _DashboardPageState extends State<DashboardPage> {
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
         onTap: _onItemTapped,
-        selectedItemColor: Colors.black, // 👈 selected icon/text color
-        unselectedItemColor: Colors.black, // 👈 unselected icon/text color
+        // ✅ Pro Tip: Set 'type' to fixed to ensure background color is applied
+        type: BottomNavigationBarType.fixed,
+        selectedItemColor: Colors.blue, // Changed for better visibility
+        unselectedItemColor: Colors.grey, // Changed for better visibility
         backgroundColor: Colors.white,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
